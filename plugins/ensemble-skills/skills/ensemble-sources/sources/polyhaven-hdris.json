@@ -1,0 +1,11 @@
+{
+  "id": "polyhaven-hdris",
+  "name": "Poly Haven HDRIs",
+  "home": "https://polyhaven.com/hdris",
+  "department": "blender",
+  "format": "polyhaven-hdris",
+  "index": "https://api.polyhaven.com/assets?t=hdris",
+  "licence": "CC0-1.0",
+  "licence_from": "https://polyhaven.com/license",
+  "licence_text": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt"
+}

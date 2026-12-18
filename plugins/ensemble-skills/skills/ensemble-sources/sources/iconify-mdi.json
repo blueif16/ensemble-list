@@ -1,0 +1,8 @@
+{
+  "id": "iconify-mdi",
+  "name": "Material Design Icons (Iconify)",
+  "home": "https://iconify.design",
+  "department": "type",
+  "format": "iconify",
+  "index": "https://api.iconify.design/collection?prefix=mdi&info=true"
+}

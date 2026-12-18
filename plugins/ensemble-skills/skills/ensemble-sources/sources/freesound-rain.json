@@ -1,0 +1,8 @@
+{
+  "id": "freesound-rain",
+  "name": "Freesound: rain",
+  "home": "https://freesound.org",
+  "department": "sound",
+  "format": "freesound",
+  "index": "https://freesound.org/apiv2/search/?query=rain&fields=id,name,tags,description,username,license,url,previews,images&page_size=50"
+}

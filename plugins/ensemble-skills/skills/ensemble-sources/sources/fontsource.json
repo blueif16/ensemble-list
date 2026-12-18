@@ -1,0 +1,8 @@
+{
+  "id": "fontsource",
+  "name": "Fontsource",
+  "home": "https://fontsource.org",
+  "department": "type",
+  "format": "fontsource",
+  "index": "https://api.fontsource.org/v1/fonts"
+}

@@ -4,6 +4,7 @@ description: Designs an app's or a site's screens as real HTML at the device's s
 library: true
 skills:
   - ensemble-formats
+  - ensemble-sources
 ---
 
 # Screen designer

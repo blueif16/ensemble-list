@@ -1,0 +1,8 @@
+{
+  "id": "ccmixter-instrumental",
+  "name": "ccMixter instrumentals",
+  "home": "https://ccmixter.org",
+  "department": "music",
+  "format": "ccmixter",
+  "index": "https://ccmixter.org/api/query?f=json&limit=50&tags=instrumental"
+}

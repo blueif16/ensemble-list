@@ -1,0 +1,8 @@
+{
+  "id": "blenderkit-models",
+  "name": "BlenderKit: models",
+  "home": "https://www.blendkit.com",
+  "department": "blender",
+  "format": "blenderkit",
+  "index": "https://www.blendkit.com/api/v1/search/?query=+asset_type:model+order:-last_blend_upload&dict_parameters=1&page_size=40"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "ambientcg-hdris",
+  "name": "ambientCG HDRIs",
+  "home": "https://ambientcg.com",
+  "department": "blender",
+  "format": "ambientcg",
+  "index": "https://ambientcg.com/api/v2/full_json?type=HDRI&limit=100&include=downloadData,previewData",
+  "licence": "CC0-1.0",
+  "licence_from": "https://docs.ambientcg.com/license/",
+  "licence_text": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt"
+}

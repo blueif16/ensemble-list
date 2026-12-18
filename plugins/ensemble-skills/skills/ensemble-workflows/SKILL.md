@@ -284,8 +284,8 @@ are depends on the file:
 
 <!-- CND1 (user, 2026-12-18, Q47: "You can't just assume we have it or say it. We will update it when we actually have the things
 working"): a row here names only a view that has been opened in the app and had a note read back from it; a view that only compiled
-waits outside the table. Waiting: the Blender view (`.blend`; in main since 2026-12-18, never opened in the app; its row is in git,
-commit 8fe62d36). -->
+waits outside the table. Waiting: the Blender view (`.blend`; in main since 2026-12-18, never opened in the app; its row, with BL2's turning, is in git,
+commit bcb491dd). -->
 | The step shows | `view` | Read the notes on it | A note's `place`, and what else it holds |
 |---|---|---|---|
 | Markdown (`.md`) | `document` | `ensemble comments STORYBOARD.md` | the lines, `STORYBOARD.md#L7-L9`; `quote` is the text they selected, `now` what stands there today when it changed |
@@ -322,6 +322,8 @@ The person can always ask. You may also offer it yourself, with the option card,
 ensemble offer workflow --why "one line on why it is worth keeping"     a card in this chat: "Condense this chat into a workflow?"
 ensemble offer agent --why "…"                                          the same for an agent
 ensemble offer ask "QUESTION?" --yes "what a yes tells you"            anything else you'd make only on their yes, in your words
+ensemble offer ask "Install Blender? The character step needs it." --run "brew install --cask blender"
+                                                                        what only they may allow: the app runs it on their yes
 ```
 
 Run it as you end your reply, and say nothing more about it: the card asks. The person's answer comes back as their message: "Yes,
@@ -329,6 +331,11 @@ condense this chat into a workflow." (then read `ensemble-condense-workflow` and
 "Not now." (then go on; don't offer it again in this chat). A second `offer` of the same kind in a chat gives the card that is there,
 with how it was answered. When it is refused because the person "turned these cards off", don't ask in words either. Never make a
 workflow or an agent they didn't say yes to.
+
+With `--run`, the card shows the command word for word, and the person's yes runs it as them, in this chat's folder, with no
+administrator rights (`sudo` fails). Their message then says the command, its exit code and its last lines: go on from there, or,
+when it failed, say why and ask again with a command that can work. Use it for what only the person may allow (a program to
+install, a purchase, a long or costly run), not for work you may do yourself.
 
 ## 10. Never
 

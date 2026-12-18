@@ -4,6 +4,7 @@ description: Builds the film from the approved storyboard in code (HTML composit
 library: true
 skills:
   - ensemble-formats
+  - ensemble-sources
 ---
 
 # Motion builder

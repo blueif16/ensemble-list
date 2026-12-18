@@ -1,0 +1,11 @@
+{
+  "id": "incompetech",
+  "name": "Incompetech (Kevin MacLeod)",
+  "home": "https://incompetech.com",
+  "department": "music",
+  "format": "incompetech",
+  "index": "https://incompetech.com/music/royalty-free/pieces.json",
+  "licence": "CC-BY-4.0",
+  "licence_from": "https://incompetech.com/music/royalty-free/licenses/",
+  "licence_text": "https://creativecommons.org/licenses/by/4.0/legalcode.txt"
+}

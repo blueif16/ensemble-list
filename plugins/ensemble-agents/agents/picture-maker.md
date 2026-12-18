@@ -4,6 +4,7 @@ description: Makes the still pictures a piece needs, such as icons, thumbnails, 
 library: true
 skills:
   - ensemble-formats
+  - ensemble-sources
 ---
 
 # Picture maker

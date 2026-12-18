@@ -1,0 +1,8 @@
+{
+  "id": "sketchfab-downloadable",
+  "name": "Sketchfab: downloadable models",
+  "home": "https://sketchfab.com",
+  "department": "blender",
+  "format": "sketchfab",
+  "index": "https://api.sketchfab.com/v3/models?downloadable=true&sort_by=-likeCount"
+}

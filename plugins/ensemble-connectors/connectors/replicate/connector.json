@@ -1,0 +1,38 @@
+{
+  "id": "replicate",
+  "name": "Replicate",
+  "line": "Runs the models of many makers that Replicate hosts, with one key",
+  "page": "https://replicate.com/",
+  "url": "https://api.replicate.com/v1",
+  "key": { "header": "Authorization", "value": "Bearer {key}", "says": "An API token of your Replicate account" },
+  "wait": {
+    "id": ["id"],
+    "path": "/predictions/{id}",
+    "done": { "status": "succeeded" },
+    "failed": { "status": ["failed", "canceled"] },
+    "every": 3,
+    "most": 1800
+  },
+  "tools": [
+    {
+      "name": "run",
+      "title": "Run a model on Replicate",
+      "description": "Runs one official model that Replicate hosts and gives its output, which names the files it made by their addresses. The model is named by its owner and name as its page at replicate.com shows them, and input is what that model's page says it takes. Replicate removes the output after an hour.",
+      "spends": true,
+      "price": { "says": "Each model has its own price, on its page at replicate.com. This connector doesn't know it." },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "The model's owner" },
+          "model": { "type": "string", "description": "The model's name" },
+          "input": { "type": "object", "description": "What the model takes, as its page says" }
+        },
+        "required": ["owner", "model", "input"]
+      },
+      "request": { "method": "POST", "path": "/models/{owner}/{model}/predictions", "body": { "input": "{input}" } },
+      "waits": true,
+      "fails": ["error"],
+      "gives": ["id", "status", "output", "metrics"]
+    }
+  ]
+}

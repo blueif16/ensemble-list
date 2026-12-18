@@ -1,0 +1,24 @@
+{
+  "name": "ensemble",
+  "owner": {
+    "name": "Ensemble"
+  },
+  "description": "What Ensemble ships for anyone to add: agents, skills and connectors.",
+  "plugins": [
+    {
+      "name": "ensemble-agents",
+      "source": "./plugins/ensemble-agents",
+      "description": "The agents that come with Ensemble: each one file, with its instructions."
+    },
+    {
+      "name": "ensemble-skills",
+      "source": "./plugins/ensemble-skills",
+      "description": "The skills that come with Ensemble: how an agent shows its work, uses connectors and runs workflows in it."
+    },
+    {
+      "name": "ensemble-connectors",
+      "source": "./plugins/ensemble-connectors",
+      "description": "Connectors for Ensemble: a service's API as tools for your agents, with your key sent only to that service."
+    }
+  ]
+}

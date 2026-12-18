@@ -1,0 +1,77 @@
+{
+  "id": "shyfai",
+  "name": "magic·art pictures",
+  "line": "Makes pictures from words and changes pictures you give it, with GPT Image",
+  "page": "https://shyfai.cn/",
+  "url": "https://agent3.shyfai.cn/v1",
+  "key": { "header": "Authorization", "value": "Bearer {key}", "says": "An API key of your magic·art account" },
+  "once": "Idempotency-Key",
+  "busy": [466, 488],
+  "wait": {
+    "id": ["request_id", "error.request_id"],
+    "path": "/images/tasks/{id}",
+    "done": { "status": "completed" },
+    "failed": { "status": ["failed", "cancelled"] },
+    "still": { "error.code": "task_still_running_query_by_request_id" },
+    "every": 3,
+    "most": 900
+  },
+  "tools": [
+    {
+      "name": "make_picture",
+      "title": "Make a picture from words",
+      "description": "Makes one new picture from a description and saves it in the working folder. Takes about half a minute. To keep something from an existing picture, use change_pictures instead.",
+      "spends": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": { "type": "string", "description": "What the picture shows: subject, place, light, framing, style. Everything named is drawn, so name only what should be there. Words that must appear in the picture go in quotes." },
+          "size": { "type": "string", "enum": ["1024x1024", "1536x1024", "1024x1536", "1536x864", "864x1536", "896x1152", "2048x1152", "2048x2048"], "default": "1024x1024", "description": "Width x height in pixels" },
+          "quality": { "type": "string", "enum": ["low", "medium", "high", "auto"], "default": "auto", "description": "How finely it is drawn. low costs the least and is enough for a first idea" }
+        },
+        "required": ["prompt"],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/images/generations",
+        "timeout": 420,
+        "body": { "model": "gpt-image-2.6", "prompt": "{prompt}", "n": 1, "size": "{size}", "quality": "{quality}", "response_format": "url", "output_format": "png" }
+      },
+      "waits": true,
+      "files": { "from": "data[*].url", "folder": "pictures" },
+      "gives": ["usage", "request_id"]
+    },
+    {
+      "name": "change_pictures",
+      "title": "Change pictures, or make one from references",
+      "description": "Makes one new picture from up to 16 given pictures and an instruction: change a part, put a person into a place, carry a look over. The given files are sent to the service and stay as they are; the result is a new file in the working folder. Takes half a minute to two minutes.",
+      "spends": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": { "type": "string", "description": "What to make of the pictures. Call them by order (image 1, image 2), say what each is for, what changes and what stays the same." },
+          "pictures": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 16, "description": "The picture files, as paths in the working folder or absolute paths, or http addresses. The one to change comes first." },
+          "size": { "type": "string", "enum": ["auto", "1024x1024", "1536x1024", "1024x1536", "1536x864", "864x1536", "896x1152", "2048x1152", "2048x2048"], "default": "auto", "description": "Width x height in pixels" },
+          "quality": { "type": "string", "enum": ["low", "medium", "high", "auto"], "default": "auto", "description": "How finely it is drawn. low costs the least and is enough for a first idea" }
+        },
+        "required": ["prompt", "pictures"],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/images/edits",
+        "timeout": 420,
+        "body": {
+          "model": "gpt-image-2.6",
+          "prompt": "{prompt}",
+          "images": { "each": "pictures", "as": { "image_url": "{item:data-url}" } },
+          "n": 1, "size": "{size}", "quality": "{quality}", "response_format": "url", "output_format": "png"
+        }
+      },
+      "waits": true,
+      "files": { "from": "data[*].url", "folder": "pictures" },
+      "gives": ["usage", "request_id"]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+/* For check-format.py only: what the app puts under a format's page, in light and dark, with the app's names for its colours and sizes.
+   A page never links this file: the app gives it all of this, in the look the person has chosen. */
+:where(:root) {
+  color-scheme: light;
+  --color-background-primary: #F9F7EF; --color-background-secondary: #FEFDFA; --color-background-tertiary: #EBE7D8;
+  --color-background-inverse: #352A1E; --color-background-ghost: transparent; --color-background-info: #DBE8FF;
+  --color-background-danger: #FFDDD2; --color-background-success: #E7EEDD; --color-background-warning: #FEE6D5;
+  --color-background-disabled: #EBE7D8; --color-text-primary: #352A1E; --color-text-secondary: #594D40; --color-text-tertiary: #726658;
+  --color-text-inverse: #F9F7EF; --color-text-info: #4564B8; --color-text-danger: #C61E01; --color-text-success: #5D713D;
+  --color-text-warning: #9B5713; --color-text-disabled: #948778; --color-text-ghost: #726658; --color-border-primary: #D9D5C7;
+  --color-border-secondary: #908973; --color-border-tertiary: #F3F2EE; --color-border-inverse: #F9F7EF; --color-border-ghost: transparent;
+  --color-border-info: #6D91E9; --color-border-danger: #C61E01; --color-border-success: #5D713D; --color-border-warning: #9B5713;
+  --color-border-disabled: #D9D5C7; --color-ring-primary: #3F5DB1; --color-ring-secondary: #908973; --color-ring-inverse: #F9F7EF;
+  --color-ring-info: #3F5DB1; --color-ring-danger: #C61E01; --color-ring-success: #5D713D; --color-ring-warning: #9B5713;
+  --font-sans: "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; --font-weight-normal: 400;
+  --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700; --font-text-xs-size: 11px; --font-text-sm-size: 12px;
+  --font-text-md-size: 14px; --font-text-lg-size: 16px; --font-heading-xs-size: 12px; --font-heading-sm-size: 14px;
+  --font-heading-md-size: 16px; --font-heading-lg-size: 22px; --font-heading-xl-size: 22px; --font-heading-2xl-size: 34px;
+  --font-heading-3xl-size: 34px; --font-text-xs-line-height: 14px; --font-text-sm-line-height: 16px; --font-text-md-line-height: 22px;
+  --font-text-lg-line-height: 24px; --font-heading-xs-line-height: 16px; --font-heading-sm-line-height: 22px;
+  --font-heading-md-line-height: 24px; --font-heading-lg-line-height: 28px; --font-heading-xl-line-height: 28px;
+  --font-heading-2xl-line-height: 40px; --font-heading-3xl-line-height: 40px; --border-radius-xs: 4px; --border-radius-sm: 6px;
+  --border-radius-md: 8px; --border-radius-lg: 12px; --border-radius-xl: 20px; --border-radius-full: 9999px; --border-width-regular: 1px;
+  --shadow-hairline: 0 0 0 1px #D9D5C7;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #22180C 6%, transparent), 0 1px 3px color-mix(in srgb, #22180C 5%, transparent);
+  --shadow-md: 0 1px 2px color-mix(in srgb, #22180C 6%, transparent), 0 4px 12px -2px color-mix(in srgb, #22180C 9%, transparent), 0 12px 28px -8px color-mix(in srgb, #22180C 10%, transparent);
+  --shadow-lg: 0 2px 4px color-mix(in srgb, #22180C 6%, transparent), 0 12px 32px -6px color-mix(in srgb, #22180C 16%, transparent);
+  --pigment-1: #6A83C1; --pigment-1-soft: #D8E3FB; --pigment-1-ink: #4C639F; --pigment-2: #A86AD0; --pigment-2-soft: #EFD9FF;
+  --pigment-2-ink: #8649AC; --pigment-3: #1D938D; --pigment-3-soft: #CAEBE8; --pigment-3-ink: #00736E; --pigment-4: #768B56;
+  --pigment-4-soft: #DEE7D3; --pigment-4-ink: #586C39; --pigment-5: #B4781C; --pigment-5-soft: #F6DFC4; --pigment-5-ink: #915800;
+  --pigment-6: #C16C66; --pigment-6-soft: #FCDAD6; --pigment-6-ink: #9E4C48;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Segoe UI Emoji", "Segoe UI Symbol", "Liberation Mono", "Noto Sans Mono CJK SC", monospace;
+}
+:where(:root[data-look="dark"]) {
+  color-scheme: dark;
+  --color-background-primary: #363b40; --color-background-secondary: color-mix(in srgb, #363b40 97%, #ffffff);
+  --color-background-tertiary: color-mix(in srgb, #b8bfc6 4%, #363b40); --color-background-inverse: #b8bfc6;
+  --color-background-info: color-mix(in srgb, #6dc1e7 16%, transparent); --color-background-danger: rgba(251, 65, 74, 0.16);
+  --color-background-success: rgba(0, 212, 146, 0.14); --color-background-warning: rgba(254, 154, 0, 0.16);
+  --color-background-disabled: color-mix(in srgb, #b8bfc6 4%, #363b40); --color-text-primary: #b8bfc6; --color-text-secondary: #b7b7b7;
+  --color-text-tertiary: #b7b7b7; --color-text-inverse: #363b40; --color-text-info: #6dc1e7; --color-text-danger: #fb414a;
+  --color-text-success: #00d492; --color-text-warning: #ffb900; --color-text-disabled: #838587; --color-text-ghost: #b7b7b7;
+  --color-border-primary: color-mix(in srgb, #b8bfc6 8%, transparent);
+  --color-border-secondary: color-mix(in srgb, #b8bfc6 11%, transparent);
+  --color-border-tertiary: color-mix(in srgb, #b8bfc6 4%, transparent); --color-border-inverse: #363b40;
+  --color-border-info: color-mix(in srgb, #6dc1e7 60%, transparent); --color-border-danger: #fb414a; --color-border-success: #00d492;
+  --color-border-warning: #ffb900; --color-border-disabled: color-mix(in srgb, #b8bfc6 8%, transparent); --color-ring-primary: #6eace2;
+  --color-ring-secondary: color-mix(in srgb, #b8bfc6 11%, transparent); --color-ring-inverse: #363b40; --color-ring-info: #6eace2;
+  --color-ring-danger: #fb414a; --color-ring-success: #00d492; --color-ring-warning: #ffb900;
+  --shadow-hairline: 0 0 0 1px color-mix(in srgb, #b8bfc6 8%, transparent);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #000000 6%, transparent), 0 1px 3px color-mix(in srgb, #000000 5%, transparent);
+  --shadow-md: 0 1px 2px color-mix(in srgb, #000000 6%, transparent), 0 4px 12px -2px color-mix(in srgb, #000000 9%, transparent), 0 12px 28px -8px color-mix(in srgb, #000000 10%, transparent);
+  --shadow-lg: 0 2px 4px color-mix(in srgb, #000000 6%, transparent), 0 12px 32px -6px color-mix(in srgb, #000000 16%, transparent);
+  --pigment-1: #60a5fa; --pigment-1-soft: rgba(96, 165, 250, 0.16); --pigment-1-ink: #60a5fa; --pigment-2: #c084fc;
+  --pigment-2-soft: rgba(192, 132, 252, 0.16); --pigment-2-ink: #c084fc; --pigment-3: #2dd4bf; --pigment-3-soft: rgba(45, 212, 191, 0.16);
+  --pigment-3-ink: #2dd4bf; --pigment-4: #a3e635; --pigment-4-soft: rgba(163, 230, 53, 0.16); --pigment-4-ink: #a3e635;
+  --pigment-5: #fbbf24; --pigment-5-soft: rgba(251, 191, 36, 0.16); --pigment-5-ink: #fbbf24; --pigment-6: #f87171;
+  --pigment-6-soft: rgba(248, 113, 113, 0.16); --pigment-6-ink: #f87171;
+}
+:where(html) { background: var(--color-background-primary); }
+:where(body) { margin: 0; color: var(--color-text-primary); font: var(--font-text-md-size)/var(--font-text-md-line-height) var(--font-sans); }

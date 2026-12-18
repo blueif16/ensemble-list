@@ -1,0 +1,63 @@
+{
+  "id": "fal",
+  "name": "fal",
+  "line": "Runs the picture, video and sound models of many makers that fal hosts, with one key",
+  "page": "https://fal.ai/",
+  "url": "https://queue.fal.run",
+  "key": { "header": "Authorization", "value": "Key {key}", "says": "An API key of your fal account" },
+  "tools": [
+    {
+      "name": "run",
+      "title": "Run a model on fal",
+      "description": "Runs one model that fal hosts and gives its result, which names the files it made by their addresses. The model is named by its owner and app as its page at fal.ai shows them, and input is what that model's page says it takes. A model whose name has a third part uses run_endpoint.",
+      "spends": true,
+      "price": { "says": "Each model has its own price, on its page at fal.ai. This connector doesn't know it." },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "The first part of the model's name" },
+          "app": { "type": "string", "description": "The second part of the model's name" },
+          "input": { "type": "object", "description": "What the model takes, as its page says. A picture goes in as an https address or a data URI." }
+        },
+        "required": ["owner", "app", "input"]
+      },
+      "request": { "method": "POST", "path": "/{owner}/{app}", "body": "{input}" },
+      "wait": {
+        "id": ["request_id"],
+        "address": "status_url",
+        "then": { "address": "response_url" },
+        "done": { "status": "COMPLETED" },
+        "every": 3,
+        "most": 1800
+      },
+      "fails": ["error", "detail"]
+    },
+    {
+      "name": "run_endpoint",
+      "title": "Run a model's endpoint on fal",
+      "description": "As run, for a model whose name has three parts: owner, app and endpoint.",
+      "spends": true,
+      "price": { "says": "Each model has its own price, on its page at fal.ai. This connector doesn't know it." },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "owner": { "type": "string", "description": "The first part of the model's name" },
+          "app": { "type": "string", "description": "The second part of the model's name" },
+          "endpoint": { "type": "string", "description": "The third part of the model's name" },
+          "input": { "type": "object", "description": "What the model takes, as its page says. A picture goes in as an https address or a data URI." }
+        },
+        "required": ["owner", "app", "endpoint", "input"]
+      },
+      "request": { "method": "POST", "path": "/{owner}/{app}/{endpoint}", "body": "{input}" },
+      "wait": {
+        "id": ["request_id"],
+        "address": "status_url",
+        "then": { "address": "response_url" },
+        "done": { "status": "COMPLETED" },
+        "every": 3,
+        "most": 1800
+      },
+      "fails": ["error", "detail"]
+    }
+  ]
+}

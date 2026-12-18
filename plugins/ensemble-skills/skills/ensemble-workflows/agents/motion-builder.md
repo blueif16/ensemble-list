@@ -1,6 +1,9 @@
 ---
 name: Motion builder
 description: Builds the film from the approved storyboard in code (HTML compositions, HyperFrames, Remotion or the tool the guide names) and renders drafts the person can watch and comment on. For build and film steps.
+library: true
+skills:
+  - ensemble-formats
 ---
 
 # Motion builder

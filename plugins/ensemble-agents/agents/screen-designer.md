@@ -1,6 +1,9 @@
 ---
 name: Screen designer
 description: Designs an app's or a site's screens as real HTML at the device's size, one file for each screen, sharing one look, and lays them out on a board in the order they are used. For screen, flow and UI steps.
+library: true
+skills:
+  - ensemble-formats
 ---
 
 # Screen designer

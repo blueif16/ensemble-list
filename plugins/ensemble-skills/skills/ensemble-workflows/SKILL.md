@@ -1,15 +1,21 @@
 ---
 name: ensemble-workflows
-description: Make and change workflows in Ensemble, the desktop app this chat runs in. A workflow is how one kind of work gets done again, step by step - which agent does each step, what each step takes and leaves, what it must pass, where the person approves, chooses or answers, and where their notes send the work back. Two ways to get one - compose it from what the person asks for, or condense it from a job this chat has just done (`ensemble workflow condense`) - and one way to write it - `ensemble workflow new`, `add-step`, `set-step`, `move-step`, `remove-step`, `check`. Covers both ways, giving a step to an agent, the person's checkpoints and loops, finding the plugins a step needs, and changing the steps of a run in progress without losing what the person approved. Use whenever the person asks for a new workflow, a template, a pipeline or a process, asks to keep, save or condense what was just done as a workflow, asks to change one ("add a step", "let me approve X first", "have a different agent do Y", "skip Z"), and when `ensemble workflow check` reports problems. Also covers keeping the work of a chat as an agent to start chats from ("keep this as an agent", "make an agent out of this session", "I want to start from this next time").
+description: Make and change workflows in Ensemble, the desktop app this chat runs in. A workflow is how one kind of work gets done again, step by step - which agent does each step, what each step takes and leaves, what it must pass, where the person approves, chooses or answers, and where their notes send the work back. One way to write it - `ensemble workflow new`, `add-step`, `set-step`, `move-step`, `remove-step`, `check`. Covers composing one from what the person asks for, giving a step to an agent, the person's checkpoints and loops, finding the plugins a step needs, changing the steps of a project's copy of a template while it is worked through, without losing what the person approved or changing the template, and offering to condense a chat whose job is done. Use whenever the person asks for a new workflow, a template, a pipeline or a process, asks to change one ("add a step", "let me approve X first", "have a different agent do Y", "skip Z"), and when `ensemble workflow check` reports problems. To condense a job this chat did into a workflow, read the skill `ensemble-condense-workflow` (it writes with this skill's commands); to keep it as an agent, `ensemble-condense-agent`.
 ---
 
 # Making and changing workflows
 
-A workflow is a folder: `workflow.json` holds its steps, and `workflow/` holds a page for each step (its guide). A **run** (a project) is
-one go through a workflow in a folder of its own: it began as a copy, and its `progress.json` holds the same steps with where each one is.
-Ensemble draws both from those files and draws them again when they change.
+Two things, and these two words for them, always:
 
-**You write steps with commands, never by editing those files.** The commands keep the fields in one form, write a run under its lock
+- **The template** is a saved workflow: a folder with `workflow.json` (its steps) and `workflow/` (a page for each step, its guide).
+- **The copy** is what one project works through. Starting a template in a project's folder (`ensemble workflow start`, or Run) writes
+  a copy there: `progress.json` holds the same steps with where each one is, and `workflow/` the same pages.
+
+The template stays a template and the copy stays a copy. Change the copy as the work needs: the template doesn't change with it. Only
+when the person says yes, asked once at the end of the work, does the copy go back into its template (section 5). Ensemble draws both
+from those files and draws them again when they change.
+
+**You write steps with commands, never by editing those files.** The commands keep the fields in one form, write a copy under its lock
 (so nothing the person approved is lost), and check the result each time. Nobody clicks a step together either: the person tells you
 what they want, you write it.
 
@@ -20,7 +26,7 @@ There is one way: find out the steps, say them back, write them with section 4's
 | | From a demand | From experience |
 |---|---|---|
 | It starts | in a new chat (New workflow on the Workflows page), or with "make me a workflow for …" | in the chat that did the job: "keep this as a workflow", "condense what we did" |
-| You start from | nothing: you find the work out (section 2) | this chat's own record (section 3) |
+| You start from | nothing: you find the work out (section 2) | this chat's own record: the skill `ensemble-condense-workflow` (section 3) |
 | You write it with | section 4's commands | the same commands |
 
 Either way, before you write: say the steps back in a few lines, each with who does it and what it leaves, and wait for the person's
@@ -32,7 +38,7 @@ Gather these before you write a step. Look up what can be looked up; a thin work
 
 1. **What is made:** the thing on disk at the end, and what the person would call good. It becomes the workflow's `--about` and the last
    step's `--output` and `--check` lines.
-2. **The stages of the work:** how this kind of work is really done, from the person's words, the files in this folder, earlier runs
+2. **The stages of the work:** how this kind of work is really done, from the person's words, the files in this folder, earlier jobs
    (`ensemble plugins memory --json`) and the web. For each stage: what it starts from, what it leaves, what goes wrong in it.
 3. **Who does each stage:** `ensemble agent list`. Take an agent that is there before you make one (section 6).
 4. **What a stage needs that an agent can't do alone:** `ensemble plugins find "the need in plain words" --json` (section 7).
@@ -46,37 +52,8 @@ Then write it (section 4), check it (section 5), and offer to start it: `ensembl
 
 ## 3. From experience: a job this chat did
 
-```
-ensemble workflow condense --json          what this chat did (another chat: condense CHAT). It writes nothing
-```
-
-It answers with the app's own record, which also holds what has left your context:
-
-| Field | What it is | What you make of it |
-|---|---|---|
-| `asked` | every message the person wrote, in order | the first is the demand: the workflow's `--about`. Each later one is a correction, an answer or an approval |
-| `did` | what was done, numbered; `after` is the message it followed | the stages: a new step begins where something was left on disk for the next stage, or where the person was shown something or asked |
-| `tools`, `commands` | each tool with its connector (`server`), each program, how often, how often it failed | a step's `--plugins`; lines of a step's guide |
-| `files`, `left` | files edited or shown, and what changed in the folder since the chat began | each step's `--output`, and the next step's `--input` |
-| `run` | set when this chat already ran a workflow | then don't make a second one: tune that one (section 5) |
-
-Make it a workflow for **the next job of this kind**, not a replay of this one:
-
-1. **One step for each stage,** in the order that worked, not the order things were tried. A dead end is no step; if it cost time, it is
-   one line in the guide of the step it belongs to ("X doesn't work here because …").
-2. **Every correction lands somewhere,** so the person needn't say it again: a `--check` line on the step it was about, a line in that
-   step's guide, or, when they had to look to know, a stop for them there (`--ask`).
-3. **Where the person approved or chose in the chat, the workflow stops for them** (`--ask approve|choose`, with `--view`).
-4. **Take this job out of it.** No subject, title or name from this job in a label, a guide or a path. Name files by what they are, with
-   `*` where a version or a name varies.
-5. **Each guide is written from what worked:** the actions in order with the real commands and tools, what it leaves, what to check.
-
-**Ask the person** when the chat did two different jobs and you can't tell which one they mean, or when a correction could be a rule
-for every time or only for this job. One message. Then write it (section 4), check it (section 5), and tell them the steps, what you
-left out and why.
-
-The same record serves when the person wants this chat kept as an agent instead (section 6): `asked`, `tools`, `commands` and `files` are
-what its instructions and its bundle are gathered from.
+Read the skill `ensemble-condense-workflow` first. It reads this chat's own record (`ensemble show . --work --json`), turns what worked
+into steps, and writes them with section 4's commands. To keep the chat as an agent instead, read `ensemble-condense-agent`.
 
 ## 4. Writing it
 
@@ -91,13 +68,14 @@ ensemble workflow check [WORKFLOW]                                     what is w
 ensemble workflow show [WORKFLOW]                                      read it back: who does what, in and out, the stops
 ```
 
-Each of the four step commands works on the run this folder is in, else on the `workflow.json` here; `--in WORKFLOW` names another (its
-id from `ensemble workflow list`, or its folder, also one outside the person's own). Each prints what it did and what `check` now says; `--json` gives the same as one
-object (`did`, `step`, `status`, `steps`, `says`, `problems`, `findings`).
+Each of the four step commands works on the copy in the project this folder is in, else on the template (`workflow.json`) here; `--in
+WORKFLOW` names a template (its id from `ensemble workflow list`, or its folder, also one outside the person's own) or another project's
+folder. Each prints what it did and what `check` now says; `--json` gives the same as one
+object (`copy`, `did`, `step`, `status`, `steps`, `says`, `problems`, `findings`); `copy` is true when it changed a copy.
 
 | Field | What it says |
 |---|---|
-| `ID` | the step's own short name: lower-case letters, digits and `-`. A run names the step with it, so it never changes |
+| `ID` | the step's own short name: lower-case letters, digits and `-`. A copy names the step with it, so it never changes |
 | `--label TEXT` | what the person sees on the step, about 24 characters at most |
 | `--guide TEXT` or `--guide -` | the step's page, whole (`-` reads it from stdin). A line on what the step is for, the actions in order with their commands, how it ends (`ensemble step ID done`, or `ensemble step ID waiting --show …` and the end of your turn), then `**Leaves:**` |
 | `--by AGENT` | who does it: an agent's id, or `person` when the person does all of it. Left out: the chat's own agent |
@@ -111,7 +89,7 @@ object (`did`, `step`, `status`, `steps`, `says`, `problems`, `findings`).
 | `--optional`, `--beside` | it may be skipped; it runs side by side with the step before it |
 
 `set-step ID --clear FIELD` takes a field away (`by`, `input`, `output`, `checks`, `ask`, `questions`, `view`, `back`, `optional`,
-`beside`, `plugins`, `guide`). No command sets a step's `status`: `ensemble step ID doing|waiting|done|skipped` does, in a run.
+`beside`, `plugins`, `guide`). No command sets a step's `status`: `ensemble step ID doing|waiting|done|skipped` does, in a copy.
 
 ### Example: three steps, one stop for the person, a loop back
 
@@ -126,11 +104,43 @@ ensemble workflow check ID
 A good workflow says for every step who does it, what it leaves and how anyone knows it is done. A workflow that only lists labels in
 order is not finished.
 
+### `sources`: the online libraries a workflow brings
+
+A library of ready-made items (motion components for a film, actions for Blender) stays online: nothing of it is in the workflow's folder
+or in the app. Name each library the steps take items from, so that whoever gets the workflow gets its libraries with one command.
+No command writes this field yet: it is the one you write in `workflow.json` itself, at its top beside `steps`.
+
+```json
+"sources": [
+  "https://library.example",
+  { "id": "motion", "index": "https://library.example/r/registry.json", "department": "video",
+    "licence": "MIT", "licence_from": "https://github.com/example/library" }
+]
+```
+
+- **An entry** is the library's https link in quotes (its site, or the address of its list of items), or an object with at least `index`.
+  Write the object when you know its licence or where its previews load from. The file of a source the person already has is such an
+  object: `file` in `ensemble library source list --json`.
+- **The licence** is what lets an item come into a project: from a source without `licence`, items can be looked at and none can be
+  brought. Take its name and `licence_from` from the library's own licence page. If you haven't read that page, leave both out and tell
+  the person which library still needs its licence; never write one from memory.
+- **Naming a source adds nothing by itself.** When `ensemble workflow check ID` passes, run `ensemble library source add --workflow ID`.
+  When all are added it prints one line for each source with how many items it has. A sentence that an address can't be reached or
+  isn't a list of items means it stopped at that source: fix that entry and run it again (a source added before is replaced, never
+  doubled) until every source has its line.
+- **In a step's guide,** an item is found with `ensemble library source items SOURCE --find "WORDS"` and brought with
+  `ensemble library source bring SOURCE/NAME`, run in the project's folder. Its files are then plain files in the project, and where
+  they came from and their licence are in `.ensemble/library/brought.json`. A paid item is refused with the library's own words: tell
+  the person, and pick a free one or wait for them.
+
 ## 5. Check it, and change it later
 
 Before you tell the person it is ready, every line here holds:
 
-- `ensemble workflow check ID` exits 0, and you have read its notes and fixed those that are right.
+- `ensemble workflow check ID` exits 0, and you have read its notes and fixed those that are right. It also asks every machine
+  Ensemble knows for the programs the steps name, a line per machine: a program missing here but on another machine is a note (that
+  step can run there), and a problem only when no machine has it. Run it when you need to know the workflow can run (before you say
+  it is ready, and when the person asks), not after every edit: each edit command already prints the file's own check.
 - Every step has a label, a guide, and an `--output` (or an `--ask`, for a step that only stops for the person).
 - Every `--by` is an id from `ensemble agent list`; every `--plugins` id came from `ensemble plugins find` or `memory`.
 - Every `--input` is left by a step before it, or the person brings it.
@@ -139,7 +149,7 @@ Before you tell the person it is ready, every line here holds:
 
 **Changing one** is the same commands: add, set, move, remove, check. Tell the person in a line or two what changed.
 
-**A run in progress** is changed the same way, from its folder, also while its steps are being worked through:
+**A copy** is changed the same way, from its project's folder, also while its steps are being worked through:
 
 | The step is | What your edit does | What you do |
 |---|---|---|
@@ -148,10 +158,19 @@ Before you tell the person it is ready, every line here holds:
 | waiting for the person | changed in place; what it showed them stays | if the change makes what they look at wrong, show it again |
 | finished (`done`, `skipped`) | changed in place; it stays finished, with what the person answered | it is never done again by itself: ask the person first, then `ensemble step ID doing` |
 
-A step that has run can't be removed from its run: `ensemble step ID skipped` leaves it out from here on. A new step in a run is `todo`.
-The command's `says` lines tell you which of these applied. An edit in a run changes that run only: to keep it for next time, run the
-same command again with `--in WORKFLOW`, or save the run as a new workflow (`ensemble workflow save "NAME"`). Ask the person which, once,
-when the run is done.
+A new step in a copy is `todo`. **Removing a step is never refused**, in a template or a copy, also a step that has run or is being
+done: when the person wants a step gone, run `ensemble workflow remove-step ID` (to leave it in but not do it, `ensemble step ID
+skipped` is the other way; use it only when that is what they asked for). A removed step's rounds and the person's answers there go
+with it; the files it left stay. The command mends the rest so it stands, and says each change in `says`: a step that started from what
+only the removed one made starts from what the removed one started from (in a copy where it had run: keeps the file it left, named in
+the copy's `input`), and a `--back` to it is taken out. Read those lines; when a mended step should start from something else or send
+notes elsewhere, fix it with `set-step`, then tell the person in a line what changed besides the removal.
+The command's `says` lines tell you which of these applied. An edit in a copy changes that copy only, never its template. When the work
+is done and the copy was changed, ask the person once, in one question that names the changes: keep them in the template for next time?
+On their yes, run `ensemble workflow save --to-template` in the project's folder: it writes the copy's steps and pages into the template
+it was started from. On a no, leave the template as it is. When the template is built in, it can't change: offer `ensemble workflow save
+"NAME"`, a new template of their own made from the copy. Never change a template while its copy is being worked through, unless the
+person asked for that change in the template itself (then `--in TEMPLATE`).
 
 ## 6. Agents to build with
 
@@ -165,10 +184,21 @@ ensemble agent run ID "what to do"        a new chat that is this agent, with wh
 ensemble agent brief --step ID            in a project: the whole task for the agent of that step
 ```
 
-Take an agent that exists before you make one: `list` says what each is for. Make one when no agent does the work the step needs, and the
-work will come back in other workflows. Its file is Markdown, as Claude Code's subagents are: `name`, `description`, and where it runs
-(`provider`: `claude`, `codex` or `antigravity`, and `model`) between two `---` lines, then its instructions. `agent new` makes the file in
-`~/.ensemble/agents/`; write the instructions into it, then `ensemble agent check ID`. Good instructions say how it works in any step it is
+**Who does each step: decide it while you compose, from the agents there are.** For every step, read `ensemble agent list` (the
+person's own and the built-in ones) and the workflow's own agents in its `workflow/agents/`, and pick by what each says it is for:
+
+1. An agent there fits the step's work: give it the step (`--by ID`).
+2. None fits: leave `--by` out, and the agent of the chat that runs the workflow does the step by its guide.
+3. Make a new agent only when no agent does the work, a guide alone wouldn't carry it, and the work will come back in other workflows.
+   Give it an id no agent has yet: when a workflow's own agent and one of the person's share an id, which one a run uses is not
+   settled.
+
+Say who does each step when you say the steps back, so the person can change it.
+
+Making one: its file is Markdown, as Claude Code's subagents are: `name`, `description`, and where it runs (`provider`: `claude`,
+`codex` or `antigravity`, and `model`), and what a chat started from it is told about (`library: true`, and `skills:` with the ids of
+Ensemble's own skills it uses) between two `---` lines, then its instructions. `agent new` makes the file in `~/.ensemble/agents/`; write
+the instructions into it, then `ensemble agent check ID`. Good instructions say how it works in any step it is
 given (the step's own guide comes first), what it leaves and where, what it checks before it says it is done, and what it never does. A
 person's own agent with a built-in one's id stands in for that one.
 
@@ -183,46 +213,23 @@ Use the agent's `provider` and `model` (`ensemble agent show ID`). When the step
 on your own provider and model and the step is short, do it yourself by its brief instead. Either way the agent's instructions and the
 step's guide decide how.
 
-**Who marks a step: the chat's agent, always.** Every `ensemble step` line in a guide is run by the chat's agent, whoever does the
-work, because the person's answer comes back to the chat and not to the agent the step was handed to. So when you hand a step over:
-`ensemble step ID doing` before; the step's agent does the guide's other actions, leaves the output, says what it made, and neither
-sets a status nor stops for the person; when its result reaches you, you run the guide's last line (`ensemble step ID waiting --show …`
-and the end of your turn, or `ensemble step ID done`). Write guides so that this holds: the `ensemble step` lines stand first and last,
-never between two actions of the work.
+**Who marks a step.** The chat's agent runs `ensemble step ID doing`, `done` and `skipped`, whoever does the work. The stop for the
+person (`ensemble step ID waiting --show …`) may be run by either: the agent the step was handed to may stop itself when its work is
+ready to look at (its brief says so), or it ends without stopping and you run the guide's stop line when its result reaches you. So when
+you hand a step over: `ensemble step ID doing` before; the step's agent does the guide's actions, leaves the output, and either stops for
+the person itself or says what it made; then you run `ensemble step ID done`, or the stop line if it didn't stop. Write guides so that
+this holds: `doing` stands first, the stop or `done` last, never a status line between two actions of the work.
 
-### Setting this chat up as an agent
+**The person's answer always reaches the chat's agent** (you), wherever the stop was run, because they answer in the project's chat.
+`ensemble step ID` then prints `stopped by the agent of chat: CHAT` when an agent stopped there. When that chat is not yours (your
+`$ENSEMBLE_THREAD`), the agent there waits for the answer: pass it on with `ensemble ask "their answer, word for word, with the places
+they pointed at" --thread CHAT`, and end your turn; don't do that step's work yourself. When its result reaches you after the answer,
+run `ensemble step ID done` if they approved, as for any step.
 
-When the person says the work of this chat is worth doing again ("keep this as an agent", "make an agent out of this", "I want to start
-from this next time"), you write the agent. They fill in no form. A chat started from it later knows nothing of this chat: what the agent
-needs is in its folder, or it is lost.
+### Keeping this chat as an agent
 
-1. **Write its instructions** for an agent that has never seen this chat. They say, in this order: what the job is and when it is done;
-   what to do first; the steps that worked, with the exact commands and settings that worked; what it leaves and where; what it checks
-   before it says it is done; what it never does, with the reason, one line for each wrong turn this chat took and corrected. Write how
-   to do this kind of work, not what happened here: no "we", no dates, nothing that is only about this one job. A list of what this chat
-   did fails. A guide someone could follow on another job of the same kind passes.
-2. **Gather what it brings.** For each guide the work needs again, a skill: a folder with a `SKILL.md` that starts with `name:` and
-   `description:` (one line: when to read it) between two `---` lines. For each script or program the work needs again, the file. Leave
-   out what every chat has anyway: Ensemble's own skills, and tools installed on the computer (name those in the instructions; plugins
-   by id with `--plugins`). Keep it small, because of what each part costs: the instructions are read whole at the start of every chat
-   from this agent; a skill costs one line until the work needs it.
-3. **Save it**, with the instructions on stdin:
-
-   ```
-   ensemble agent new ID --name "Name" --description "What it does, in a line" --instructions - \
-     --skill path/to/skill-folder --tool path/to/script [--provider P] [--model M] [--effort E] [--plugins a,b]
-   ```
-
-   It copies the skills into `~/.ensemble/agents/ID/skills/` and the tools into `~/.ensemble/agents/ID/bin/`, and writes nowhere else.
-   In the instructions, name a bundled tool as `bin/NAME` and a bundled skill by its name: the chat is told where the folder is.
-4. **Check it.** `ensemble agent check ID` until it says nothing to fix. Then `ensemble agent show ID --json` and read `told`: that is
-   everything a chat started from it gets. Read it as an agent that has only that, and fix the files in the agent's folder until nothing
-   it needs is missing and nothing is there that it doesn't need.
-5. **Tell the person** its name, what it brings, and how to start from it: `ensemble agent run ID "what to do"`, or its card in
-   Ensemble (`ensemble open agent ID`). To change it later: edit the files in its folder, then check again.
-
-Never put a key, a password or the person's private files into an agent's folder. Never write over an agent they have: take another id,
-or ask. Never save one they didn't ask for: say that the work looks worth keeping, and let them decide.
+When the person wants the work of this chat kept as an agent to start chats from ("keep this as an agent", "make an agent out of this",
+"I want to start from this next time"), read the skill `ensemble-condense-agent`: it writes the agent with the commands above.
 
 ## 7. Plugins a step needs
 
@@ -249,7 +256,9 @@ A stop costs the person's attention, so each one is designed:
 1. Stop where a wrong guess is expensive to undo, or where it is a matter of their taste. What you can look up or cheaply redo, decide.
 2. Stop between steps, never in the middle of one, and gather questions that come up together into one stop.
 3. Stop before the expensive step, not after it.
-4. Each stop shows the thing itself (`--view`, `ensemble step ID waiting --show`), at the size and in the state they judge it.
+4. Each stop shows the thing itself (`--view`, `ensemble step ID waiting --show`), at the size and in the state they judge it. Give
+   `--show` again for each more file the stop is about: the first is what the step shows, and every one is part of what the person
+   approves, so show beside it only what they are to approve, never a file you only want them to have seen.
 5. The stop's guide ends with `ensemble step ID waiting --show <file or folder> --look "One line on what to look at"` (the line
    the person reads on the stop: at most 80 characters, no file names), the end of your turn, and where their notes are read (below).
 
@@ -273,6 +282,10 @@ its `place` (an address `ensemble present` takes, so you can show the same spot 
 `outdated` when what it was on has changed, `orphan` when that is gone), and `messages` (who said what, when). What `place` and `quote`
 are depends on the file:
 
+<!-- CND1 (user, 2026-12-18, Q47: "You can't just assume we have it or say it. We will update it when we actually have the things
+working"): a row here names only a view that has been opened in the app and had a note read back from it; a view that only compiled
+waits outside the table. Waiting: the Blender view (`.blend`; in main since 2026-12-18, never opened in the app; its row is in git,
+commit 8fe62d36). -->
 | The step shows | `view` | Read the notes on it | A note's `place`, and what else it holds |
 |---|---|---|---|
 | Markdown (`.md`) | `document` | `ensemble comments STORYBOARD.md` | the lines, `STORYBOARD.md#L7-L9`; `quote` is the text they selected, `now` what stands there today when it changed |
@@ -281,7 +294,6 @@ are depends on the file:
 | A video | `video` | `ensemble comments film.mp4` | the moment, `film.mp4#t=12.5`, or the span, `#t=12,14`, with `&xywh=` when they pinned a part of the frame |
 | A page (`.html`) | `browser` | `ensemble comments page.html` | the element by its id, `page.html#save`, or by a CSS selector when it has none; `quote` is the element's words |
 | A file a format opens (`ensemble format list`) | the format's id | `ensemble review FILE --wait --why "…"` | approved or changes, and their words |
-| A Blender file (`.blend`), in a build that has the Blender view | left out | `ensemble comments hero.blend` | `hero.blend#object=Sword&view=Face&frame=24`: the object's name, the view and the frame, with what the file says about the object (kind, parent, collection, materials, action) |
 
 In the guide of every step with `ask`, after the `ensemble step ID waiting` line, write:
 
@@ -299,21 +311,33 @@ Check a guide you wrote: every stop names a command from the tables or "their me
 
 ## 9. When you may suggest it
 
-The person can always ask. You may also offer it yourself, in one sentence at the end of a reply, when all of this holds:
+The person can always ask. You may also offer it yourself, with the option card, when all of this holds:
 
 - **A workflow:** the job the person asked for is done; it is a kind of work that comes back, not a one-off question or fix; and
   getting it right took steps or corrections that a workflow would carry, so next time it needn't be explained again.
-- **An agent** (section 6) instead, and only then: the person has asked for many things of one kind in this chat, or for one very
-  specific job that took teaching or looking things up, so next time nobody teaches it or searches again.
+- **An agent** (`ensemble-condense-agent`) instead, and only then: the person has asked for many things of one kind in this chat,
+  or for one very specific job that took teaching or looking things up, so next time nobody teaches it or searches again.
 
-Offer once in a chat. If they don't take it up, never again there. Never make a workflow or an agent they didn't ask for.
+```
+ensemble offer workflow --why "one line on why it is worth keeping"     a card in this chat: "Condense this chat into a workflow?"
+ensemble offer agent --why "…"                                          the same for an agent
+ensemble offer ask "QUESTION?" --yes "what a yes tells you"            anything else you'd make only on their yes, in your words
+```
+
+Run it as you end your reply, and say nothing more about it: the card asks. The person's answer comes back as their message: "Yes,
+condense this chat into a workflow." (then read `ensemble-condense-workflow` and do it; for an agent, `ensemble-condense-agent`) or
+"Not now." (then go on; don't offer it again in this chat). A second `offer` of the same kind in a chat gives the card that is there,
+with how it was answered. When it is refused because the person "turned these cards off", don't ask in words either. Never make a
+workflow or an agent they didn't say yes to.
 
 ## 10. Never
 
-- Edit `workflow.json` or `progress.json` with your own tools: the step commands write them.
-- Change a built-in workflow or agent in place: `ensemble workflow remix ID "NAME"` makes the person's own copy to change, and an agent
-  of the person's own with a built-in one's id stands in for it.
-- Give a step a new id once a run has it: `ensemble step` names it.
-- Do a finished step of a run again because its definition changed: ask the person first.
+- Edit `workflow.json` or `progress.json` with your own tools: the step commands write them. The one exception is a workflow's
+  `sources` (section 4), which no command writes yet.
+- Change a built-in template or agent in place: `ensemble workflow remix ID "NAME"` makes a template of the person's own from it, to
+  change, and an agent of the person's own with a built-in one's id stands in for it.
+- Give a step a new id once a copy has it: `ensemble step` names it.
+- Do a finished step of a copy again because its definition changed: ask the person first.
+- Write a copy back into its template without the person's yes.
 - Delete one of the person's workflows or agents unless they ask.
 - Leave a workflow with problems: every edit prints what `check` says; fix it before you go on.

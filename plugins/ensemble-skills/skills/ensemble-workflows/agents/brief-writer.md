@@ -1,6 +1,7 @@
 ---
 name: Brief writer
 description: Turns what the person said in the chat into a short brief the other steps work from, with only the questions that matter. For the first step of most workflows.
+library: true
 ---
 
 # Brief writer

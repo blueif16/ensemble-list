@@ -38,7 +38,20 @@ Read the API's own documentation page, or the example call the person gave you. 
 | Answers besides 429 that mean "busy, try again", where nothing was taken | `busy` |
 
 What a connector can't do yet: send a body that isn't JSON (no `multipart/form-data` uploads), fetch a file that needs the key, or make more than
-one request and one job per call. If a job needs one of these, tell the person and leave that job out. Don't work around it.
+one request and one job per call. If a job needs one of these, tell the person and leave that job out of the connector.
+
+**A file from the person's computer** goes to the service through the service's own upload, the normal way, with nothing of Ensemble's in
+between. Pick the first of these that the service offers:
+
+1. The service takes the file in the JSON body, as a data URL or base64: the connector sends it (`{item:data-url}`, [references/form.md](references/form.md)).
+2. The service has an upload call that takes JSON (it gives back an upload address, or takes the file as base64): make it a tool of the
+   connector, and pass the address or ID it returns to the tool that makes the picture or the video.
+3. The service's own MCP server or CLI has an upload (Kling, fal, Meshy and RenderBoy have one; `ensemble tools show ID` lists an entry's
+   tools): use it, signed in the service's way, and pass on what it returns.
+
+The key stays out of every command and every chat (rule 1 below), so never upload with `curl` and a key typed into it.
+
+If the service is in the store's list, start from its entry: `ensemble tools show ID` gives the page its API was read from, and its calls.
 
 Every field, with an example made from a curl command: [references/form.md](references/form.md).
 

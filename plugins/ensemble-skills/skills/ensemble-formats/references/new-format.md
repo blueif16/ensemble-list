@@ -251,6 +251,42 @@ picked, `ensemble/select` `{ items: [{ place, label, quote }], rect: [x, y, w, h
   nobody edits by hand, or into a file beside it, and the guide says when to run it again. If they're older than what they were measured from,
   the page says so.
 
+## On top of the app's own views: several films side by side
+
+A format may need what one of the app's views already does, plus one thing it can't. Take only that one thing into the page and leave the
+rest to the app. The case: a workflow that compares renders (one prompt, several models) needs the person to see the films side by side on
+one clock and point at a moment in one of them. The video view shows one film; a board shows several, each on its own clock. So the
+workflow gets a format of its own. It is made for the people who run that workflow, not as one of the app's views: it does the one
+comparison and nothing else.
+
+What it takes from the app, and what it adds:
+
+| Taken from the app | How |
+|---|---|
+| the films themselves | each `<video>` plays a file beside the format's file ("Files beside it"); nothing is copied or encoded |
+| the video view's places | a part is `model-a@t=12.5`, a stretch `model-a@t=12-14`: the film's id and the video view's own `t=` words, so a note reads as one on the video view does |
+| comments, marks, sending, going to a place | the app's, from `data-place` ("What the app does with the parts") |
+| one film alone, full size | the app's video view: `ensemble present renders/model-a.mp4#t=12.5` |
+
+| Added by the format | How |
+|---|---|
+| one clock for all | one play button and one scrubber set every `<video>`'s `currentTime`; each film's `timeupdate` is ignored while it follows |
+| a place at any moment | when the person points at a film, lay a box with `data-place="<id>@t=<seconds>"` and call its `click()` ("Where any spot can be a place") |
+
+Its file names the films, never holds them:
+
+```json
+{ "takes": [ { "id": "model-a", "label": "Model A", "file": "renders/model-a.mp4" },
+             { "id": "model-b", "label": "Model B", "file": "renders/model-b.mp4" } ] }
+```
+
+saved as `renders.compare.json`, with `format.json` `"opens": ["compare.json"]`. The workflow's step that shows it gets `--view compare`
+(`ensemble workflow add-step … --view compare --output renders.compare.json`), and its guide says which script writes the file.
+
+**In a workflow,** the agent that composes it makes such a format when a step needs a view none of the app's gives. It may ask the person
+first, on a card: `ensemble offer format --why "Several renders side by side on one clock (.compare.json)"`. A yes comes back as their
+message; then make it by this page, and only then write the step's `--view`.
+
 ## What it has to look like
 
 The app puts its own look under the page: background, words, font, sizes, light and dark. Write as little style as you can and take the
@@ -345,6 +381,15 @@ Chromium browser will do, Edge too.
    incomplete. Fix the guide, not the answer. Without another agent, do it yourself on a new file, by what the guide says and nothing else.
 4. In the app, show the person one real file and ask about the one thing it's for. If the tab names a fault, it has the file and the line.
    Formats need the in-app browser, which is on Windows first. Elsewhere the tab says so: show the file another way and tell them.
+
+**Done when** each of these holds; check them before you tell the person it is ready:
+
+- `ensemble format check FORMAT FILE` says nothing is missing or wrong, for a real file of the person's;
+- the script's pictures show the one thing the format is for without a click, wide and 400 pixels wide, and both stills show something;
+- every part a person would talk about is picked by a click as itself (step 2), and the guide alone was enough for a fresh agent (step 3);
+- the person saw a real file in it in the app, or was told why the app on their computer can't show it yet (step 4).
+
+Then tell them in a line or two what the format shows, which files open in it (`ensemble format list` names them), and where its folder is.
 
 ## Good and poor
 

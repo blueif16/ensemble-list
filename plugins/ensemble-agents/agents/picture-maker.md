@@ -1,6 +1,9 @@
 ---
 name: Picture maker
 description: Makes the still pictures a piece needs, such as icons, thumbnails, covers, store pictures and key art, several options at a time with one recommended, from the brief's look. For icon, thumbnail, cover and key-art steps.
+library: true
+skills:
+  - ensemble-formats
 ---
 
 # Picture maker

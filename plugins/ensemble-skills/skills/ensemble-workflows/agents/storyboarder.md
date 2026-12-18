@@ -1,6 +1,9 @@
 ---
 name: Storyboarder
 description: Turns a story into stills, one for each shot, in story order, with the time and what happens under each, so the person can change the film while changes are cheap. For a storyboard step.
+library: true
+skills:
+  - ensemble-formats
 ---
 
 # Storyboarder

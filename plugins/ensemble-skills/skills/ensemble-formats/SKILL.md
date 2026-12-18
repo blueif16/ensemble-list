@@ -60,6 +60,17 @@ sentence: *"With the app's views, and with a board of these files, they still ca
 - Poor: "…get a page with screenshots of everything I made." Those are copies. They're out of date after the next edit, and a comment
   on one points at a picture instead of the file you would change.
 
+**Ask before you make one.** A format is offered, never made unasked. When the work in this chat meets a kind of file that no view shows
+and the person has to judge or point at its parts (the sentence above has a real ending), ask them on a card, once, as you end a reply:
+
+```
+ensemble offer format --why "Blender scenes (.blend)"      the card asks "Make a view for this kind of file?" with your line under it
+```
+
+Their answer comes back as their message. "Yes, make a view for this kind of file." means: read
+[references/new-format.md](references/new-format.md) and make it. "Not now." means: show the file the best way there is (a, b) and
+don't ask again in this chat. The person can also ask for a format themselves at any time; then you make it without a card.
+
 ## 3. When the canvas is the base
 
 Use a board when **position says something**: an order, a flow, what belongs together, before and after, true sizes side by side. Arrows and

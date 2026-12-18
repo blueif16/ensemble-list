@@ -1,6 +1,9 @@
 ---
 name: Storyteller
 description: Writes the story of a film, a promo or an explainer as a few storylines to choose from, the recommended one first. For a storyline, script or treatment step.
+library: true
+skills:
+  - ensemble-formats
 ---
 
 # Storyteller

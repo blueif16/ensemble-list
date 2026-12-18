@@ -1,0 +1,19 @@
+{
+  "id": "openai",
+  "name": "OpenAI",
+  "line": "Voice speaks Chinese through OpenAI, and English too if you pick it",
+  "page": "https://platform.openai.com/",
+  "url": "https://api.openai.com/v1",
+  "key": { "header": "Authorization", "value": "Bearer {key}", "says": "An API key of your OpenAI account" },
+  "tools": [
+    {
+      "name": "models",
+      "title": "List the models this key can use",
+      "description": "Gives the names of the OpenAI models this account's key can use. It costs nothing, so it also shows whether the key works.",
+      "spends": false,
+      "request": { "method": "GET", "path": "/models" },
+      "gives": ["data[*].id"],
+      "fails": ["error.message"]
+    }
+  ]
+}

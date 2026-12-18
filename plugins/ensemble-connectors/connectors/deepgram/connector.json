@@ -1,0 +1,27 @@
+{
+  "id": "deepgram",
+  "name": "Deepgram",
+  "line": "Voice listens through Deepgram, and speaks English through it too. Agents can also have a recording written down",
+  "page": "https://deepgram.com/",
+  "url": "https://api.deepgram.com",
+  "key": { "header": "Authorization", "value": "Token {key}", "says": "An API key of your Deepgram account" },
+  "tools": [
+    {
+      "name": "transcribe",
+      "title": "Write down a recording",
+      "description": "Gives the words said in a recording that is online at an https address, written down by Deepgram's Nova-3 model with punctuation.",
+      "spends": true,
+      "price": { "says": "Deepgram charges by the minute of audio, as its pricing page says. This connector doesn't know the figure." },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "audio": { "type": "string", "description": "The recording's https address" }
+        },
+        "required": ["audio"]
+      },
+      "request": { "method": "POST", "path": "/v1/listen", "query": { "model": "nova-3", "smart_format": "true" }, "body": { "url": "{audio}" } },
+      "gives": ["results.channels[0].alternatives[0].transcript"],
+      "fails": ["err_msg"]
+    }
+  ]
+}
